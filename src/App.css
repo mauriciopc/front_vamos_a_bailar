@@ -47,26 +47,15 @@ body:has(.vab) {
 
 /* ---------- Portada ---------- */
 
-/* La escena se queda fija mientras se recorre la portada: ese tramo es el baile */
 .portada {
-  position: relative;
-  height: 230vh;
-  height: 230svh;
   color: #fff;
 }
 
 .portada-escena {
-  position: sticky;
-  top: 0;
+  position: relative;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .portada {
-    height: auto;
-  }
 }
 
 /* Fondo ilustrado: --horizonte es donde el piso se junta con la ciudad */
@@ -120,14 +109,50 @@ body:has(.vab) {
   bottom: calc(var(--horizonte) - 1.2vw);
 }
 
-.cdmx-camion { left: -12vw; width: 25vw; }
-.cdmx-taxi { left: 66vw; width: 10.5vw; }
+/* --lugar: dónde se quedan estacionados si no hay movimiento */
+.cdmx-auto { left: var(--lugar); }
+.cdmx-camion { --lugar: -12vw; width: 25vw; }
+.cdmx-taxi { --lugar: 66vw; width: 10.5vw; }
 
 .cdmx-calle {
   inset: auto 0 0;
   height: var(--horizonte);
   background: var(--noche);
   border-top: 6px solid #5b2a9d;
+}
+
+/* La ciudad se mueve sola, sin depender del scroll; .bailando la pausa cuando no se ve */
+@media (prefers-reduced-motion: no-preference) {
+  .cdmx-rayos { animation: girar 150s linear infinite paused; }
+  .cdmx-sol { animation: latir 9.6s ease-in-out infinite alternate paused; }
+  .cdmx-fumarola { animation: humear 7.2s ease-in-out infinite alternate paused; }
+  .cdmx-camion { animation: pasar-derecha 20s linear -4s infinite paused; }
+  .cdmx-taxi { animation: pasar-izquierda 13s linear -4s infinite paused; }
+
+  .bailando :is(.cdmx-rayos, .cdmx-sol, .cdmx-fumarola, .cdmx-auto) { animation-play-state: running; }
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes latir {
+  to { transform: translateY(-4%) scale(1.1); }
+}
+
+@keyframes humear {
+  to { transform: scale(1.5); }
+}
+
+/* De orilla a orilla, para que el regreso al inicio no se note */
+@keyframes pasar-derecha {
+  from { transform: translateX(calc(-100% - var(--lugar))); }
+  to { transform: translateX(calc(100vw - var(--lugar))); }
+}
+
+@keyframes pasar-izquierda {
+  from { transform: translateX(calc(100vw - var(--lugar))); }
+  to { transform: translateX(calc(-100% - var(--lugar))); }
 }
 
 .portada-titulo {
@@ -487,8 +512,8 @@ body:has(.vab) {
   }
 
   .cdmx-auto { bottom: calc(var(--horizonte) - 2.5vw); }
-  .cdmx-camion { left: -40vw; width: 62vw; }
-  .cdmx-taxi { left: 68vw; width: 26vw; }
+  .cdmx-camion { --lugar: -40vw; width: 62vw; }
+  .cdmx-taxi { --lugar: 68vw; width: 26vw; }
 
   .portada-titulo {
     top: 11svh;

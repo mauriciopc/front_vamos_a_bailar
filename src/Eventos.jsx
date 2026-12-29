@@ -160,28 +160,16 @@ function Eventos() {
     };
   }, []);
 
-  // Parallax de la portada: cada capa se aleja a su propia velocidad
+  // La portada se anima sola (App.css); aquí solo se pausa cuando no se ve
   useLayoutEffect(() => {
     const mm = gsap.matchMedia(raiz);
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: '.portada',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-          toggleClass: { targets: '.portada', className: 'bailando' },
-        },
-      })
-        .to('.cdmx-rayos', { rotate: 50, duration: 1 }, 0)
-        .to('.cdmx-sol', { yPercent: -10, scale: 1.18, duration: 1 }, 0)
-        .to('.cdmx-fumarola', { scale: 1.5, duration: 1 }, 0)
-        .to('.cdmx-volcanes', { scale: 1.04, duration: 1 }, 0)
-        .to('.cdmx-monumentos', { scale: 1.12, duration: 1 }, 0)
-        .fromTo('.cdmx-camion', { x: 0 }, { x: () => window.innerWidth * 1.7, duration: 1 }, 0)
-        .fromTo('.cdmx-taxi', { x: 0 }, { x: () => window.innerWidth * -1.5, duration: 1 }, 0)
-        .to('.portada-titulo', { yPercent: -14, duration: 1 }, 0);
+      ScrollTrigger.create({
+        trigger: '.portada',
+        start: 'top bottom',
+        end: 'bottom top',
+        toggleClass: { targets: '.portada', className: 'bailando' },
+      });
 
       gsap.from('.cierre-pareja', {
         yPercent: 22, rotate: 8, ease: 'none',

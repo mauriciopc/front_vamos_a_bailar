@@ -5,7 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 const TIEMPO = 0.6; // segundos por tiempo; el mismo compás que las letras de BAILAR
-const TIEMPOS_SCROLL = 24; // tiempos extra que avanza el baile al recorrer la portada
 
 /* ---------- Dibujo: todo son trazos, para poder redibujarlos en cada cuadro ---------- */
 
@@ -216,17 +215,11 @@ function Bailadores() {
       const portada = raiz.current.closest('.portada');
       const nodos = PAREJAS.map(({ clase }) => [...raiz.current.querySelectorAll(`.${clase} .figura path`)]);
 
-      const estado = { avance: 0 };
-      const recorrido = gsap.to(estado, {
-        avance: 1,
-        ease: 'none',
-        scrollTrigger: { trigger: portada, start: 'top top', end: 'bottom top', scrub: 0.5 },
-      });
-
-      // Bailan siempre; el scroll les acelera el paso
+      // Bailan solos, sin depender del scroll; solo descansan cuando la portada no se ve
+      const visible = ScrollTrigger.create({ trigger: portada, start: 'top bottom', end: 'bottom top' });
       const bailar = (segundos) => {
-        if (!recorrido.scrollTrigger.isActive && window.scrollY > 0) return;
-        const tiempo = segundos / TIEMPO + estado.avance * TIEMPOS_SCROLL;
+        if (!visible.isActive) return;
+        const tiempo = segundos / TIEMPO;
         PAREJAS.forEach((pareja, i) => {
           if (!nodos[i][0].getClientRects().length) return; // oculta en esta pantalla
           trazos(pareja, tiempo).forEach(({ d }, j) => nodos[i][j].setAttribute('d', d));
@@ -234,17 +227,15 @@ function Bailadores() {
       };
       gsap.ticker.add(bailar);
 
-      // Se arma el baile: las parejas de enfrente entran a la pista y todas se acercan
+      // Se arma el baile: las parejas de enfrente entran a la pista y luego todas se acercan y se alejan
       const buscar = (selector) => raiz.current.querySelectorAll(selector);
-      gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: { trigger: portada, start: 'top top', end: 'bottom top', scrub: 0.5 },
-      })
-        .from(buscar('.cerca-1'), { x: () => window.innerWidth * -0.85, duration: 0.3, ease: 'power2.out' }, 0)
-        .from(buscar('.cerca-2'), { x: () => window.innerWidth * 0.6, duration: 0.3, ease: 'power2.out' }, 0.05)
-        .to(buscar('[class*="cerca"] svg'), { scale: 1.16, duration: 1 }, 0)
-        .to(buscar('[class*="medio"] svg'), { scale: 1.1, duration: 1 }, 0)
-        .to(buscar('[class*="lejos"] svg'), { scale: 1.05, duration: 1 }, 0);
+      gsap.from(buscar('.cerca-1'), { x: () => window.innerWidth * -0.85, duration: 1.8, delay: 0.3, ease: 'power2.out' });
+      gsap.from(buscar('.cerca-2'), { x: () => window.innerWidth * 0.6, duration: 1.8, delay: 0.6, ease: 'power2.out' });
+
+      const vaiven = { duration: TIEMPO * 16, ease: 'sine.inOut', repeat: -1, yoyo: true };
+      gsap.to(buscar('[class*="cerca"] svg'), { scale: 1.16, ...vaiven });
+      gsap.to(buscar('[class*="medio"] svg'), { scale: 1.1, ...vaiven });
+      gsap.to(buscar('[class*="lejos"] svg'), { scale: 1.05, ...vaiven });
 
       return () => gsap.ticker.remove(bailar);
     });
